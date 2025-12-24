@@ -13,7 +13,7 @@ import { finished } from 'stream/promises';
     const links = document.getElementsByTagName("a");
     const pdfs = [].slice.call(links).reduce((acc, anchor) => {
         const href = anchor.getAttribute("href");
-        if (href && href.endsWith(".pdf")) {
+        if (href && (href.endsWith(".pdf") || href.endsWith(".wav") || href.endsWith(".mp4") || href.endsWith(".zip"))) {
             acc.push(href)
         }
         return acc;
@@ -36,7 +36,7 @@ import { finished } from 'stream/promises';
         console.log(`downloading file ${index + 1} of ${pdfs.length}`);
         const res = await fetch(pdfs[index]);
 
-        const fileStream = fs.createWriteStream(`./dump/${decodeURI(path)}/${fileName}`, { flags: 'wx' });
+        const fileStream = fs.createWriteStream(`./dump/${decodeURI(path)}/${decodeURI(fileName)}`, { flags: 'wx' });
         await finished(Readable.fromWeb(res.body).pipe(fileStream));
 
         if (index + 1 < pdfs.length) downloadFile(index + 1);
